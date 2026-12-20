@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كناشة الفوائد</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{--paper:#F2F4F1;--card:#FAFBF9;--ink:#1B2733;--rub:#A3262A;--mute:#66727D;--rule:#CCD5D0;--sans:"IBM Plex Sans Arabic",system-ui,sans-serif;--serif:Amiri,"Noto Naskh Arabic",serif;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--paper:#14191E;--card:#1A2127;--ink:#E4E8EA;--rub:#E0787B;--mute:#8B97A0;--rule:#2C363E;color-scheme:dark}}
+*,*:before,*:after{box-sizing:inherit}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--sans)}
+main{max-width:720px;margin:0 auto;padding:20px 16px 110px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font:700 2.4rem/1.2 var(--serif);margin:0;color:var(--rub)}
+#st{font-size:.8rem;color:var(--mute)}
+#st.err{color:var(--rub)}
+button{font:inherit;color:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--rule);border-radius:6px;padding:4px 12px;color:var(--mute)}
+.bar{display:flex;gap:8px;align-items:center}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:9px 12px;width:100%}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--rub);outline-offset:1px}
+#q{margin:16px 0 12px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.chip{flex:none;background:none;border:1px solid var(--rule);border-radius:99px;padding:3px 14px;color:var(--mute)}
+.chip.on{border-color:var(--rub);color:var(--rub);font-weight:600}
+.chip small{margin-inline-start:6px}
+.e{border-top:1px solid var(--rule);border-inline-start:3px solid var(--rub);padding:14px 16px 14px 0;padding-inline-start:16px;margin:0}
+.e h2{font:700 1.05rem/1.4 var(--sans);color:var(--rub);margin:0 0 4px}
+.e p{font:400 1.3rem/2 var(--serif);margin:0;white-space:pre-wrap}
+.m{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.82rem;color:var(--mute);margin-top:6px;align-items:center}
+.m button{margin-inline-start:auto;background:none;border:0;color:var(--mute);text-decoration:underline;padding:0}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+#add{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--rub);color:#fff;border:0;border-radius:99px;padding:13px 22px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+dialog{border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);width:min(560px,94vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+label{display:block;font-size:.88rem;color:var(--mute);margin:12px 0 4px}
+dialog h3{margin:0;font:700 1.5rem var(--serif);color:var(--rub)}
+.act{display:flex;gap:8px;margin-top:18px}
+.act .go{flex:1;background:var(--rub);color:#fff;border:0;border-radius:6px;padding:10px;font-weight:600}
+.act .ghost{padding:10px 16px}
+.hint{font-size:.82rem;color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>كناشة الفوائد</h1>
+    <div class="bar"><span id="st"></span><button class="ghost" id="cfgBtn">الإعدادات</button></div>
+  </header>
+  <input id="q" type="search" placeholder="ابحث في الفوائد أو المواضيع أو المصادر" aria-label="بحث">
+  <div id="chips"></div>
+  <section id="list"></section>
+</main>
+<button id="add">فائدة جديدة</button>
+
+<dialog id="dEdit">
+  <h3 id="dTitle">فائدة جديدة</h3>
+  <label for="fText">الفائدة</label>
+  <textarea id="fText" rows="6"></textarea>
+  <label for="fTopic">الموضوع</label>
+  <input id="fTopic" list="topics" placeholder="مثال: القواعد الفقهية">
+  <datalist id="topics"></datalist>
+  <label for="fSrc">المصدر (اختياري)</label>
+  <input id="fSrc" placeholder="الكتاب، الجزء والصفحة">
+  <div class="act">
+    <button class="go" id="save">حفظ الفائدة</button>
+    <button class="ghost" id="del" hidden>حذف</button>
+    <button class="ghost" id="cancel">إغلاق</button>
+  </div>
+</dialog>
+
+<dialog id="dCfg">
+  <h3>الربط مع GitHub</h3>
+  <label for="cOwner">اسم المستخدم</label>
+  <input id="cOwner" autocapitalize="off" autocomplete="off">
+  <label for="cRepo">مستودع الفوائد</label>
+  <input id="cRepo" autocapitalize="off" autocomplete="off" placeholder="kunnasha-data">
+  <label for="cToken">رمز الوصول (Fine-grained token)</label>
+  <input id="cToken" type="password" autocomplete="off" placeholder="github_pat_...">
+  <p class="hint">يُحفظ الرمز في متصفح هذا الجهاز فقط. أعطه صلاحية Contents: Read and write على مستودع الفوائد وحده.</p>
+  <div class="act">
+    <button class="go" id="cSave">حفظ واتصال</button>
+    <button class="ghost" id="exp">تصدير</button>
+    <button class="ghost" id="imp">استيراد</button>
+    <button class="ghost" id="cClose">إغلاق</button>
+  </div>
+  <input type="file" id="file" accept="application/json" hidden>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const LS='kunnasha.items.v1', CF='kunnasha.cfg.v1', PATH='fawaid.json';
+const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cfg=get(CF)||{}, items=get(LS)||[], sha=null, topic='', busy=false, again=false;
+
+const norm=s=>(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const live=()=>items.filter(i=>!i.deleted);
+const setSt=(t,err)=>{const e=$('#st');e.textContent=t;e.className=err?'err':''};
+
+/* ---------- العرض ---------- */
+function render(){
+  const all=live(), q=norm($('#q').value).split(/\s+/).filter(Boolean);
+  const counts={};all.forEach(i=>counts[i.topic]=(counts[i.topic]||0)+1);
+  if(topic&&!counts[topic])topic='';
+  const names=Object.keys(counts).sort((a,b)=>a.localeCompare(b,'ar'));
+  $('#chips').innerHTML=`<button class="chip ${topic?'':'on'}" data-t="">الكل<small>${all.length}</small></button>`+
+    names.map(n=>`<button class="chip ${n===topic?'on':''}" data-t="${esc(n)}">${esc(n)}<small>${counts[n]}</small></button>`).join('');
+  $('#topics').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  const rows=all.filter(i=>(!topic||i.topic===topic)&&q.every(w=>norm(i.text+' '+i.topic+' '+i.source).includes(w)))
+    .sort((a,b)=>b.created-a.created);
+  $('#list').innerHTML=rows.length?rows.map(i=>`<article class="e"><h2>${esc(i.topic)}</h2><p>${esc(i.text)}</p>
+    <div class="m">${i.source?`<span>${esc(i.source)}</span>`:''}<span>${new Date(i.created).toLocaleDateString('ar')}</span><button data-id="${i.id}">تعديل</button></div></article>`).join('')
+    :`<p class="empty">${all.length?'لا توجد فائدة تطابق البحث.':'الكناشة فارغة. اضغط «فائدة جديدة» لتكتب أول فائدة.'}</p>`;
+}
+
+/* ---------- GitHub ---------- */
+const enc=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)};
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const url=()=>`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${PATH}`;
+const hdr=()=>({Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'});
+const ready=()=>cfg.owner&&cfg.repo&&cfg.token;
+
+function merge(a,b){
+  const m=new Map();
+  [...a,...b].forEach(i=>{const o=m.get(i.id);if(!o||(i.updated||0)>(o.updated||0))m.set(i.id,i)});
+  return [...m.values()];
+}
+async function pull(){
+  const r=await fetch(url(),{headers:hdr(),cache:'no-store'});
+  if(r.status===404){
+    const rr=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}`,{headers:hdr(),cache:'no-store'});
+    if(!rr.ok)throw new Error('المستودع غير موجود أو الرمز لا يملك صلاحية عليه');
+    sha=null;return [];
+  }
+  if(r.status===401)throw new Error('الرمز غير صحيح أو منتهي');
+  if(!r.ok)throw new Error('تعذر القراءة من GitHub ('+r.status+')');
+  const j=await r.json();sha=j.sha;
+  return (JSON.parse(dec(j.content)).items)||[];
+}
+async function push(retry=true){
+  const body={message:'كناشة الفوائد: تحديث',content:enc(JSON.stringify({items},null,1))};
+  if(sha)body.sha=sha;
+  const r=await fetch(url(),{method:'PUT',headers:hdr(),body:JSON.stringify(body)});
+  if((r.status===409||r.status===422)&&retry){items=merge(items,await pull());put(LS,items);return push(false)}
+  if(r.status===403||r.status===401)throw new Error('الرمز لا يملك صلاحية الكتابة (Contents: Read and write)');
+  if(!r.ok)throw new Error('تعذر الحفظ في GitHub ('+r.status+')');
+  sha=(await r.json()).content.sha;
+}
+async function sync(){
+  if(!ready()){setSt('محفوظ على هذا الجهاز فقط');return}
+  if(busy){again=true;return}
+  busy=true;setSt('جارٍ المزامنة…');
+  try{
+    items=merge(items,await pull());put(LS,items);render();
+    await push();
+    setSt('محفوظ في GitHub');
+  }catch(e){setSt(e.message||'تعذرت المزامنة',true)}
+  busy=false;
+  if(again){again=false;sync()}
+}
+function commit(){put(LS,items);render();sync()}
+
+/* ---------- النماذج ---------- */
+let editing=null;
+function openEdit(id){
+  editing=id?items.find(i=>i.id===id):null;
+  $('#dTitle').textContent=editing?'تعديل الفائدة':'فائدة جديدة';
+  $('#fText').value=editing?editing.text:'';
+  $('#fTopic').value=editing?editing.topic:(topic||'');
+  $('#fSrc').value=editing?editing.source:'';
+  $('#del').hidden=!editing;
+  $('#dEdit').showModal();
+}
+$('#add').onclick=()=>openEdit();
+$('#cancel').onclick=()=>$('#dEdit').close();
+$('#save').onclick=()=>{
+  const text=$('#fText').value.trim(),t=$('#fTopic').value.trim();
+  if(!text){$('#fText').focus();return}
+  if(!t){$('#fTopic').focus();return}
+  const now=Date.now();
+  if(editing)Object.assign(editing,{text,topic:t,source:$('#fSrc').value.trim(),updated:now});
+  else items.push({id:now.toString(36)+Math.random().toString(36).slice(2,6),text,topic:t,source:$('#fSrc').value.trim(),created:now,updated:now});
+  $('#dEdit').close();commit();
+};
+$('#del').onclick=()=>{
+  if(editing&&confirm('حذف هذه الفائدة؟')){Object.assign(editing,{deleted:true,updated:Date.now()});$('#dEdit').close();commit()}
+};
+$('#list').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openEdit(b.dataset.id)};
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){topic=b.dataset.t;render()}};
+$('#q').oninput=render;
+
+$('#cfgBtn').onclick=()=>{$('#cOwner').value=cfg.owner||'';$('#cRepo').value=cfg.repo||'';$('#cToken').value=cfg.token||'';$('#dCfg').showModal()};
+$('#cClose').onclick=()=>$('#dCfg').close();
+$('#cSave').onclick=()=>{
+  cfg={owner:$('#cOwner').value.trim(),repo:$('#cRepo').value.trim(),token:$('#cToken').value.trim()};
+  put(CF,cfg);$('#dCfg').close();sync();
+};
+$('#exp').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({items},null,1)],{type:'application/json'}));
+  a.download='kunnasha-fawaid.json';a.click();
+};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  try{const j=JSON.parse(await e.target.files[0].text());items=merge(items,j.items||[]);$('#dCfg').close();commit()}
+  catch(x){alert('ملف غير صالح')}
+};
+
+render();sync();
+</script>
+</body>
+</html>
